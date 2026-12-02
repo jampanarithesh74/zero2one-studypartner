@@ -30,7 +30,7 @@ export interface EventItem {
   endDate: string;
   status: "active" | "upcoming" | "completed";
   eventType: "public" | "internal";
-  roomType?: "linkedin" | "normal" | "linkedin_connect";
+  roomType?: "linkedin" | "normal" | "linkedin_connect" | "live_wall";
   participantCount?: number;
   createdBy: string;
   createdAt?: any;
@@ -168,6 +168,14 @@ export function PublicEventPage({ eventId: propEventId, onNavigateHome }: Public
 
   const handlePrimaryAction = () => {
     if (!activeEventId) return;
+    if (event?.roomType === "live_wall") {
+      navigate(`/events/${activeEventId}/live-wall-room`);
+      return;
+    }
+    if (event?.roomType === "linkedin_connect") {
+      navigate(`/events/${activeEventId}/linkedin-connect`);
+      return;
+    }
     if (currentParticipant) {
       navigate(`/events/${activeEventId}/room`);
     } else {

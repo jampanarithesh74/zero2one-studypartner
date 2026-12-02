@@ -57,7 +57,7 @@ interface EventData {
   time?: string;
   status?: string;
   acceptingParticipants?: boolean;
-  roomType?: "normal" | "linkedin";
+  roomType?: "normal" | "linkedin" | "linkedin_connect" | "live_wall";
   publishedAt?: any;
   createdAt?: any;
   updatedAt?: any;
@@ -497,7 +497,13 @@ export function EventsHostPreflightPublishPage() {
                       </span>
                       {eventData.roomType && (
                         <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-neutral-850 text-neutral-300 border border-neutral-750">
-                          {eventData.roomType === "linkedin" ? "LinkedIn Room" : "Normal Room"}
+                          {eventData.roomType === "live_wall"
+                            ? "Live Wall"
+                            : eventData.roomType === "linkedin_connect"
+                            ? "LinkedIn Connect Room"
+                            : eventData.roomType === "linkedin"
+                            ? "LinkedIn Room"
+                            : "Normal Room"}
                         </span>
                       )}
                     </div>
@@ -597,7 +603,9 @@ export function EventsHostPreflightPublishPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            if (eventData?.roomType === "linkedin_connect") {
+                            if (eventData?.roomType === "live_wall") {
+                              navigate(`/events/host/events/${eventId}/live-wall`);
+                            } else if (eventData?.roomType === "linkedin_connect") {
                               navigate(`/events/host/events/${eventId}/linkedin-connect`);
                             } else {
                               navigate(`/events/host/events/${eventId}/live`);
@@ -606,22 +614,36 @@ export function EventsHostPreflightPublishPage() {
                           className="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25"
                         >
                           <Radio size={15} className="animate-pulse" />
-                          <span>{eventData?.roomType === "linkedin_connect" ? "OPEN CONNECT HOST DECK" : "OPEN LIVE CONTROL DECK"}</span>
+                          <span>
+                            {eventData?.roomType === "live_wall"
+                              ? "OPEN LIVE WALL CONTROL ROOM"
+                              : eventData?.roomType === "linkedin_connect"
+                              ? "OPEN CONNECT HOST DECK"
+                              : "OPEN LIVE CONTROL DECK"}
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => {
-                            if (eventData?.roomType === "linkedin_connect") {
-                              window.open(`/events/${eventId}/linkedin-connect`, "_blank");
+                            if (eventData?.roomType === "live_wall") {
+                              navigate(`/events/host/events/${eventId}/live-wall/display`);
+                            } else if (eventData?.roomType === "linkedin_connect") {
+                              navigate(`/events/${eventId}/linkedin-connect`);
                             } else {
-                              window.open(`/events/${eventId}/waiting`, "_blank");
+                              navigate(`/events/${eventId}/waiting`);
                             }
                           }}
                           className="py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-850 text-neutral-300 hover:text-white border border-neutral-800 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 text-center"
                         >
                           <Users size={14} className="text-emerald-400" />
-                          <span>{eventData?.roomType === "linkedin_connect" ? "Networking Room ↗" : "Waiting Room ↗"}</span>
+                          <span>
+                            {eventData?.roomType === "live_wall"
+                              ? "Projector Display"
+                              : eventData?.roomType === "linkedin_connect"
+                              ? "Networking Room"
+                              : "Waiting Room"}
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -953,7 +975,15 @@ export function EventsHostPreflightPublishPage() {
                 </div>
                 <div className="flex justify-between border-b border-neutral-800 pb-1.5">
                   <span className="text-neutral-500 uppercase font-bold">Room Type:</span>
-                  <span className="text-white font-bold">{eventData?.roomType === "linkedin" ? "LinkedIn Room" : "Normal Room"}</span>
+                  <span className="text-white font-bold">
+                    {eventData?.roomType === "live_wall"
+                      ? "Live Wall"
+                      : eventData?.roomType === "linkedin_connect"
+                      ? "LinkedIn Connect Room"
+                      : eventData?.roomType === "linkedin"
+                      ? "LinkedIn Room"
+                      : "Normal Room"}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-500 uppercase font-bold">Activities:</span>

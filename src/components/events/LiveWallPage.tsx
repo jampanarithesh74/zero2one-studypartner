@@ -42,6 +42,7 @@ import { LiveWallQuiz } from "./live-wall/LiveWallQuiz";
 import { LiveWallCrossword } from "./live-wall/LiveWallCrossword";
 import { LiveWallRiddle } from "./live-wall/LiveWallRiddle";
 import { LiveWallGrandFinale } from "./live-wall/LiveWallGrandFinale";
+import { LiveWallProjectorPage } from "./live-wall/LiveWallProjectorPage";
 
 export function LiveWallPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -108,7 +109,8 @@ export function LiveWallPage() {
         }
 
         if (isMounted) {
-          setEvent({ id: eventSnap.id, ...eventSnap.data() } as EventItem);
+          const loadedEvent = { id: eventSnap.id, ...eventSnap.data() } as EventItem;
+          setEvent(loadedEvent);
           setActivities(acts);
           setLoading(false);
         }
@@ -396,6 +398,10 @@ export function LiveWallPage() {
         </button>
       </div>
     );
+  }
+
+  if (event.roomType === "live_wall") {
+    return <LiveWallProjectorPage embeddedEventId={eventId} />;
   }
 
   const isLiveActive = canonicalLiveSession?.status === "active";

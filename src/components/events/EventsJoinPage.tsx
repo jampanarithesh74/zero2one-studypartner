@@ -164,7 +164,13 @@ export function EventsJoinPage() {
         return;
       }
 
-      // 5. Successful validation - If LinkedIn Connect Room, direct straight to the networking room
+      // 5. Successful validation - If Live Wall or LinkedIn Connect Room, direct straight to the room
+      if (eventData.roomType === "live_wall") {
+        setValidatingCode(false);
+        navigate(`/events/${eventData.id}/live-wall-room`);
+        return;
+      }
+
       if (eventData.roomType === "linkedin_connect") {
         setValidatingCode(false);
         navigate(`/events/${eventData.id}/linkedin-connect`);

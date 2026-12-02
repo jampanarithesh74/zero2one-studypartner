@@ -151,6 +151,44 @@ service cloud.firestore {
              (!('eventId' in p) || p.eventId == eventId);
     }
 
+    function isValidLiveWallState(data, eventId) {
+      return data.keys().hasAll(['eventId', 'status', 'currentQuestion', 'currentQuestionId', 'wallKey', 'questionNumber', 'updatedAt']) &&
+             data.keys().hasOnly(['eventId', 'ownerId', 'status', 'currentQuestion', 'currentQuestionId', 'wallKey', 'questionNumber', 'updatedAt', 'endedAt']) &&
+             data.eventId == eventId &&
+             (!('ownerId' in data) || (data.ownerId is string && data.ownerId.size() <= 128)) &&
+             data.status in ['waiting', 'active', 'ended'] &&
+             data.currentQuestion is string && data.currentQuestion.size() <= 300 &&
+             data.currentQuestionId is string && data.currentQuestionId.size() <= 128 &&
+             data.wallKey is string && data.wallKey.size() <= 128 &&
+             data.questionNumber is number && data.questionNumber >= 0 && data.questionNumber <= 10000 &&
+             data.updatedAt == request.time &&
+             (!('endedAt' in data) || data.endedAt == request.time);
+    }
+
+    function isValidLiveWallCloudCreate(data, eventId, cloudId) {
+      return data.keys().hasAll(['id', 'eventId', 'questionId', 'wallKey', 'normalizedText', 'displayText', 'count', 'xPct', 'yPct', 'seed', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['id', 'eventId', 'questionId', 'wallKey', 'normalizedText', 'displayText', 'count', 'xPct', 'yPct', 'seed', 'createdAt', 'updatedAt']) &&
+             data.id == cloudId && isValidId(cloudId) &&
+             data.eventId == eventId &&
+             data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 128 &&
+             data.wallKey is string && data.wallKey.size() >= 1 && data.wallKey.size() <= 128 &&
+             data.normalizedText is string && data.normalizedText.size() >= 1 && data.normalizedText.size() <= 80 &&
+             data.displayText is string && data.displayText.size() >= 1 && data.displayText.size() <= 80 &&
+             data.count == 1 &&
+             data.xPct is number && data.xPct >= 0 && data.xPct <= 100 &&
+             data.yPct is number && data.yPct >= 0 && data.yPct <= 100 &&
+             data.seed is number && data.seed >= 0 && data.seed < 1000 &&
+             data.createdAt == request.time &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidLiveWallCloudUpdate() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']) &&
+             incoming().count is number && existing().count is number &&
+             incoming().count == existing().count + 1 &&
+             incoming().updatedAt == request.time;
+    }
+
     match /events/{eventId} {
       allow read, list: if true; // Public access to published events
       allow create: if isSignedIn() && (
@@ -197,6 +235,24 @@ service cloud.firestore {
         allow read, list: if true;
         allow create, update: if true;
         allow delete: if isAdmin() || (isSignedIn() && get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid);
+      }
+
+      match /liveWall/{docId} {
+        allow read: if true;
+        allow create, update: if isSignedIn() &&
+          (isAdmin() || get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid) &&
+          isValidLiveWallState(incoming(), eventId);
+        allow delete: if isSignedIn() &&
+          (isAdmin() || get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid);
+      }
+
+      match /liveWallClouds/{cloudId} {
+        allow read: if true;
+        allow create: if exists(/databases/$(database)/documents/events/$(eventId)) &&
+          isValidLiveWallCloudCreate(incoming(), eventId, cloudId);
+        allow update: if isValidLiveWallCloudUpdate();
+        allow delete: if isSignedIn() &&
+          (isAdmin() || get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid);
       }
     }
   }

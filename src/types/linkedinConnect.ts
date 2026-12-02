@@ -1,4 +1,4 @@
-export type RoomType = "normal" | "linkedin" | "linkedin_connect";
+export type RoomType = "normal" | "linkedin" | "linkedin_connect" | "live_wall";
 
 export interface LinkedInConnectParticipant {
   id: string;

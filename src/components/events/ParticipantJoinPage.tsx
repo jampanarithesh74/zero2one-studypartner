@@ -117,6 +117,10 @@ export function ParticipantJoinPage() {
         const snap = await getDoc(doc(db, "events", eventId));
         if (snap.exists()) {
           const evData = { id: snap.id, ...snap.data() } as EventItem;
+          if (evData.roomType === "live_wall") {
+            navigate(`/events/${eventId}/live-wall-room`, { replace: true });
+            return;
+          }
           if (evData.roomType === "linkedin_connect") {
             navigate(`/events/${eventId}/linkedin-connect`, { replace: true });
             return;

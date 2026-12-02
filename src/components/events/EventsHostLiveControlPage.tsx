@@ -170,6 +170,11 @@ export function EventsHostLiveControlPage() {
           isAdminUser
         );
 
+      if (validation.event?.roomType === "live_wall") {
+        navigate(`/events/host/events/${eventId}/live-wall`, { replace: true });
+        return;
+      }
+
       if (!validation.isEligible) {
         let errorType: "not-found" | "unauthorized" | "not-published" | "no-activities" | "generic" = "generic";
         if (validation.errorMessage?.includes("not found")) errorType = "not-found";

@@ -255,6 +255,43 @@
         "submittedAt": { "type": "number" }
       },
       "required": ["participantId", "questionId", "selectedOptionIndex", "isCorrect", "pointsAwarded"]
+    },
+    "LiveWallState": {
+      "title": "LiveWallState",
+      "description": "Real-time active question and session state for a Live Wall event",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["waiting", "active", "ended"] },
+        "currentQuestion": { "type": "string" },
+        "currentQuestionId": { "type": "string" },
+        "wallKey": { "type": "string" },
+        "questionNumber": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "status", "currentQuestion", "currentQuestionId", "wallKey", "questionNumber", "updatedAt"]
+    },
+    "LiveWallCloud": {
+      "title": "LiveWallCloud",
+      "description": "Aggregated normalized answer cloud with submission frequency for a Live Wall question",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "wallKey": { "type": "string" },
+        "normalizedText": { "type": "string" },
+        "displayText": { "type": "string" },
+        "count": { "type": "number" },
+        "xPct": { "type": "number" },
+        "yPct": { "type": "number" },
+        "seed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "eventId", "questionId", "wallKey", "normalizedText", "displayText", "count", "xPct", "yPct", "seed", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -325,6 +362,14 @@
     "events/{eventId}/activities/{activityId}/leaderboard/{participantId}": {
       "schema": "QuizLeaderboardEntry",
       "description": "Participant standings entry"
+    },
+    "events/{eventId}/liveWall/state": {
+      "schema": "LiveWallState",
+      "description": "Authoritative live question and wall state for Live Wall mode"
+    },
+    "events/{eventId}/liveWallClouds/{cloudId}": {
+      "schema": "LiveWallCloud",
+      "description": "Aggregated normalized answer clouds for the active Live Wall prompt"
     }
   }
 }

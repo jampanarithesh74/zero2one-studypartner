@@ -39,7 +39,9 @@ import {
   Send,
   CheckCircle2,
   Play,
-  Linkedin
+  Linkedin,
+  Cloud,
+  Maximize2
 } from "lucide-react";
 import { auth, db, ALLOWED_ADMIN_EMAILS } from "../../lib/firebase";
 import { generateUniqueEventCode } from "../../lib/eventCodeService";
@@ -58,7 +60,7 @@ export interface HostEventItem {
   startDate?: string;
   endDate?: string;
   status: string;
-  roomType: "normal" | "linkedin" | "linkedin_connect";
+  roomType: "normal" | "linkedin" | "linkedin_connect" | "live_wall";
   acceptingParticipants: boolean;
   ownerId: string;
   createdBy?: string;
@@ -103,6 +105,9 @@ export function EventsHostDashboardPage() {
     return today.toISOString().split("T")[0];
   });
   const [eventTime, setEventTime] = useState<string>("10:00");
+  const [selectedEventMode, setSelectedEventMode] = useState<
+    "normal" | "linkedin" | "linkedin_connect" | "live_wall"
+  >("normal");
 
   // Validation & Submission State
   const [formErrors, setFormErrors] = useState<{
@@ -175,7 +180,7 @@ export function EventsHostDashboardPage() {
             startDate: data.startDate || "",
             endDate: data.endDate || "",
             status: (data.status || "draft").toLowerCase(),
-            roomType: (data.roomType || "normal") as "normal" | "linkedin" | "linkedin_connect",
+            roomType: (data.roomType || "normal") as "normal" | "linkedin" | "linkedin_connect" | "live_wall",
             acceptingParticipants: !!data.acceptingParticipants,
             ownerId: data.ownerId || uid,
             createdBy: data.createdBy || "",
@@ -293,7 +298,7 @@ export function EventsHostDashboardPage() {
         venue: "Campus / Online",
         banner: "",
         eventType: "public",
-        roomType: "normal",
+        roomType: selectedEventMode,
         participantCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -321,6 +326,7 @@ export function EventsHostDashboardPage() {
       // Reset form fields
       setEventName("");
       setDescription("");
+      setSelectedEventMode("normal");
       setCurrentView("success");
     } catch (err: any) {
       console.error("Error creating event:", err);
@@ -455,12 +461,16 @@ export function EventsHostDashboardPage() {
 
               <span
                 className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${
-                  ev.roomType === "linkedin_connect"
+                  ev.roomType === "live_wall"
+                    ? "bg-sky-500/15 text-sky-400 border-sky-500/30"
+                    : ev.roomType === "linkedin_connect"
                     ? "bg-[#0A66C2]/15 text-[#0A66C2] border-[#0A66C2]/30"
                     : "bg-neutral-850 text-neutral-300 border-neutral-750"
                 }`}
               >
-                {ev.roomType === "linkedin_connect"
+                {ev.roomType === "live_wall"
+                  ? "LIVE WALL"
+                  : ev.roomType === "linkedin_connect"
                   ? "LINKEDIN CONNECT ROOM"
                   : ev.roomType === "linkedin"
                   ? "LINKEDIN ROOM"
@@ -526,7 +536,7 @@ export function EventsHostDashboardPage() {
                   <span>Setup</span>
                 </button>
 
-                {ev.roomType !== "linkedin_connect" && (
+                {ev.roomType !== "linkedin_connect" && ev.roomType !== "live_wall" && (
                   <button
                     type="button"
                     onClick={() => navigate(`/events/host/events/${ev.id}/activities`)}
@@ -549,9 +559,9 @@ export function EventsHostDashboardPage() {
                   <ArrowRight size={13} />
                 </button>
               </>
-            ) : ev.status === "published" ? (
+            ) : ev.status === "published" || (ev.roomType === "live_wall" && (ev.status === "active" || ev.status === "live" || ev.status === "running")) ? (
               <>
-                {ev.roomType !== "linkedin_connect" && (
+                {ev.roomType !== "linkedin_connect" && ev.roomType !== "live_wall" && (
                   <button
                     type="button"
                     onClick={() => navigate(`/events/host/events/${ev.id}/activities`)}
@@ -571,7 +581,26 @@ export function EventsHostDashboardPage() {
                   <span>Publish Settings</span>
                 </button>
 
-                {ev.roomType === "linkedin_connect" ? (
+                {ev.roomType === "live_wall" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/events/host/events/${ev.id}/live-wall/display`)}
+                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-200 text-slate-900 font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
+                    >
+                      <Maximize2 size={13} />
+                      <span>Projector</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/events/host/events/${ev.id}/live-wall`)}
+                      className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shadow-md shadow-sky-500/20"
+                    >
+                      <Cloud size={13} />
+                      <span>Control Room</span>
+                    </button>
+                  </>
+                ) : ev.roomType === "linkedin_connect" ? (
                   <button
                     type="button"
                     onClick={() => navigate(`/events/host/events/${ev.id}/linkedin-connect`)}
@@ -1065,6 +1094,38 @@ export function EventsHostDashboardPage() {
                           {formErrors.time}
                         </p>
                       )}
+                    </div>
+                  </div>
+
+                  {/* EVENT MODE / ROOM TYPE */}
+                  <div className="space-y-2 text-left pt-1">
+                    <label className="text-[11px] font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+                      <Settings size={13} className="text-orange-500" />
+                      <span>Event Mode</span>
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {[
+                        { id: "normal" as const, label: "Normal Room" },
+                        { id: "live_wall" as const, label: "Live Wall" },
+                        { id: "linkedin" as const, label: "LinkedIn Room" },
+                        { id: "linkedin_connect" as const, label: "LinkedIn Connect" },
+                      ].map((mode) => (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          disabled={isSubmitting}
+                          onClick={() => setSelectedEventMode(mode.id)}
+                          className={`px-3 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer text-center ${
+                            selectedEventMode === mode.id
+                              ? mode.id === "live_wall"
+                                ? "bg-sky-500/15 border-sky-400 text-sky-300"
+                                : "bg-orange-500/15 border-orange-500 text-orange-300"
+                              : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700"
+                          }`}
+                        >
+                          {mode.label}
+                        </button>
+                      ))}
                     </div>
                   </div>
 

@@ -42,6 +42,9 @@ import { LiveWallPage } from "./components/events/LiveWallPage";
 import { UnauthorizedAdminPage } from "./components/events/UnauthorizedAdminPage";
 import { LinkedInConnectRoomPage } from "./components/events/LinkedInConnectRoomPage";
 import { EventsHostLinkedInConnectPage } from "./components/events/EventsHostLinkedInConnectPage";
+import { EventsHostLiveWallControlPage } from "./components/events/EventsHostLiveWallControlPage";
+import { LiveWallProjectorPage } from "./components/events/live-wall/LiveWallProjectorPage";
+import { LiveWallParticipantPage } from "./components/events/LiveWallParticipantPage";
 
 type ViewState = "year-selection" | "dept-selection" | "sem-selection" | "choice-selection" | "syllabus-view" | "resources-view" | "onboarding" | "login" | "syllabus-copy-view" | "dashboard" | "profile-page" | "tools-page" | "public-event-page";
 
@@ -5736,6 +5739,8 @@ export default function App() {
                 <Route path="/events/host/events/:eventId/preflight" element={<EventsHostPreflightPublishPage />} />
                 <Route path="/events/host/events/:eventId/live" element={<EventsHostLiveControlPage />} />
                 <Route path="/events/host/events/:eventId/live-control" element={<EventsHostLiveControlPage />} />
+                <Route path="/events/host/events/:eventId/live-wall" element={<EventsHostLiveWallControlPage />} />
+                <Route path="/events/host/events/:eventId/live-wall/display" element={<LiveWallProjectorPage />} />
                 <Route path="/events/host/events/:eventId/linkedin-connect" element={<EventsHostLinkedInConnectPage />} />
                 <Route path="/events/list" element={<EventsListingPage currentUserEmail={user?.email} currentUserId={user?.uid} isAdmin={isAdmin} />} />
                 
@@ -5745,6 +5750,7 @@ export default function App() {
                 <Route path="/events/:eventId/waiting" element={<EventWaitingRoomPage />} />
                 <Route path="/events/:eventId/onboarding" element={<ParticipantOnboardingPage />} />
                 <Route path="/events/:eventId/room" element={<EventRoomPage currentUserEmail={user?.email} currentUserId={user?.uid} isAdmin={isAdmin} />} />
+                <Route path="/events/:eventId/live-wall-room" element={<LiveWallParticipantPage />} />
                 <Route path="/events/:eventId/linkedin-connect" element={<LinkedInConnectRoomPage />} />
                 <Route path="/events/:eventId/admin" element={isAdmin ? <AdminEventDashboardPage currentUserEmail={user?.email} currentUserId={user?.uid} isAdmin={isAdmin} /> : <UnauthorizedAdminPage />} />
                 <Route path="/events/:eventId/live-wall" element={isAdmin ? <LiveWallPage isAdmin={isAdmin} /> : <UnauthorizedAdminPage />} />

@@ -22,13 +22,14 @@ import {
   ExternalLink,
   Copy,
   FileQuestion,
-  Send
+  Send,
+  Cloud
 } from "lucide-react";
 import { auth, db, ALLOWED_ADMIN_EMAILS } from "../../lib/firebase";
 import { EventJoinQRCode } from "./EventJoinQRCode";
 import { Linkedin } from "lucide-react";
 
-export type RoomTypeOption = "normal" | "linkedin" | "linkedin_connect";
+export type RoomTypeOption = "normal" | "linkedin" | "linkedin_connect" | "live_wall";
 
 interface EventData {
   id: string;
@@ -137,7 +138,12 @@ export function EventsHostEventSetupPage() {
 
         setEventData(data);
         // Pre-select existing room type if configured
-        if (data.roomType === "linkedin" || data.roomType === "normal" || data.roomType === "linkedin_connect") {
+        if (
+          data.roomType === "linkedin" ||
+          data.roomType === "normal" ||
+          data.roomType === "linkedin_connect" ||
+          data.roomType === "live_wall"
+        ) {
           setSelectedRoomType(data.roomType);
         } else {
           setSelectedRoomType("normal");
@@ -482,7 +488,7 @@ export function EventsHostEventSetupPage() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* OPTION 1: NORMAL ROOM */}
                   <div
                     onClick={() => setSelectedRoomType("normal")}
@@ -641,6 +647,59 @@ export function EventsHostEventSetupPage() {
                       {selectedRoomType === "linkedin_connect" ? "Selected" : "Select"}
                     </button>
                   </div>
+
+                  {/* OPTION 4: LIVE WALL */}
+                  <div
+                    onClick={() => setSelectedRoomType("live_wall")}
+                    className={`relative rounded-2xl p-5 border transition-all duration-200 cursor-pointer text-left flex flex-col justify-between space-y-4 ${
+                      selectedRoomType === "live_wall"
+                        ? "bg-[#16161e] border-sky-400 ring-1 ring-sky-400/50 shadow-lg shadow-sky-500/10"
+                        : "bg-[#111116] border-neutral-800 hover:border-neutral-700 hover:bg-[#14141a]"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                          selectedRoomType === "live_wall"
+                            ? "bg-sky-500/20 text-sky-400 border border-sky-500/30"
+                            : "bg-neutral-850 text-neutral-400 border border-neutral-750"
+                        }`}>
+                          <Cloud size={18} />
+                        </div>
+
+                        {selectedRoomType === "live_wall" && (
+                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center gap-1">
+                            <Check size={11} className="stroke-[3]" />
+                            <span>Selected</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-1">
+                        <h3 className="text-sm font-black text-white uppercase tracking-tight">
+                          LIVE WALL
+                        </h3>
+                        <p className="text-xs text-neutral-400 leading-relaxed font-normal">
+                          Real-time audience cloud wall — push questions from your admin device onto a clean white fullscreen projector display with storm &amp; lightning highlights.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedRoomType("live_wall");
+                      }}
+                      className={`w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                        selectedRoomType === "live_wall"
+                          ? "bg-sky-500 text-white shadow-sm"
+                          : "bg-neutral-850 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-750"
+                      }`}
+                    >
+                      {selectedRoomType === "live_wall" ? "Selected" : "Select"}
+                    </button>
+                  </div>
                 </div>
 
                 {selectedRoomType === "linkedin_connect" && (
@@ -648,6 +707,15 @@ export function EventsHostEventSetupPage() {
                     <Linkedin size={16} className="text-[#0A66C2] shrink-0 mt-0.5" />
                     <span>
                       <strong>Networking-only room:</strong> participants connect with each other through LinkedIn. No activities or gameplay.
+                    </span>
+                  </div>
+                )}
+
+                {selectedRoomType === "live_wall" && (
+                  <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-left text-xs text-sky-200 flex items-start gap-2.5">
+                    <Cloud size={16} className="text-sky-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Dual-device Live Wall:</strong> Launch the pure white projector view on Screen 1 and broadcast real-time questions from your Control Room on Screen 2.
                     </span>
                   </div>
                 )}
@@ -695,11 +763,21 @@ export function EventsHostEventSetupPage() {
 
                 <button
                   type="button"
-                  onClick={() => navigate(`/events/host/events/${eventId}/activities`)}
+                  onClick={() =>
+                    navigate(
+                      selectedRoomType === "live_wall" || selectedRoomType === "linkedin_connect"
+                        ? `/events/host/events/${eventId}/publish`
+                        : `/events/host/events/${eventId}/activities`
+                    )
+                  }
                   className="w-full py-3 rounded-xl bg-neutral-900/80 hover:bg-neutral-850 text-orange-400 hover:text-orange-300 border border-orange-500/20 hover:border-orange-500/40 font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Layers size={14} />
-                  <span>Configure Activities Sequence →</span>
+                  <span>
+                    {selectedRoomType === "live_wall" || selectedRoomType === "linkedin_connect"
+                      ? "Proceed to Pre-flight & Publish →"
+                      : "Configure Activities Sequence →"}
+                  </span>
                 </button>
               </div>
             </motion.div>

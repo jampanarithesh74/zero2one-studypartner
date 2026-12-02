@@ -91,6 +91,13 @@ export function EventWaitingRoomPage() {
 
         const eventData = { id: eventSnap.id, ...eventSnap.data() } as EventItem;
 
+        if (eventData.roomType === "live_wall") {
+          if (isMounted) {
+            navigate(`/events/${eventId}/live-wall-room`, { replace: true });
+          }
+          return;
+        }
+
         if (isMounted) {
           setEvent(eventData);
 

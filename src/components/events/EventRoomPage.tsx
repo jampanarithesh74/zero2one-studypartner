@@ -76,7 +76,12 @@ export function EventRoomPage({ currentUserEmail, currentUserId, isAdmin = false
         }
 
         if (isMounted) {
-          setEvent({ id: eventSnap.id, ...eventSnap.data() } as EventItem);
+          const loadedEvent = { id: eventSnap.id, ...eventSnap.data() } as EventItem;
+          if (loadedEvent.roomType === "live_wall") {
+            navigate(`/events/${eventId}/live-wall-room`, { replace: true });
+            return;
+          }
+          setEvent(loadedEvent);
           const freshParticipantData = {
             id: participantSnap.id,
             ...participantSnap.data(),

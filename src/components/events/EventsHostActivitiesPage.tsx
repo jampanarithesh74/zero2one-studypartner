@@ -31,7 +31,8 @@ import {
   AlertTriangle,
   GripVertical,
   Send,
-  Linkedin
+  Linkedin,
+  Cloud
 } from "lucide-react";
 import { auth, db, ALLOWED_ADMIN_EMAILS } from "../../lib/firebase";
 import {
@@ -57,7 +58,7 @@ interface EventData {
   time?: string;
   status?: string;
   acceptingParticipants?: boolean;
-  roomType?: "normal" | "linkedin";
+  roomType?: "normal" | "linkedin" | "linkedin_connect" | "live_wall";
   createdAt?: any;
   updatedAt?: any;
 }
@@ -697,6 +698,36 @@ export function EventsHostActivitiesPage() {
                       type="button"
                       onClick={() => handleSafeNavigate(`/events/host/events/${eventId}/publish`)}
                       className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0A66C2] hover:bg-[#084e96] active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-lg shadow-[#0A66C2]/20"
+                    >
+                      Proceed to Pre-flight &amp; Publish →
+                    </button>
+                  </div>
+                </div>
+              ) : eventData.roomType === "live_wall" ? (
+                <div className="bg-[#0e0e12] border border-sky-500/30 rounded-3xl p-8 sm:p-12 shadow-2xl space-y-6 text-center">
+                  <div className="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center mx-auto text-sky-400">
+                    <Cloud size={32} />
+                  </div>
+                  <div className="space-y-2 max-w-md mx-auto">
+                    <h2 className="text-xl font-black text-white uppercase tracking-tight">
+                      Live Wall Mode Enabled
+                    </h2>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      Questions for <strong>Live Wall</strong> events are broadcast dynamically in real time from your Control Room while projecting the animated cloud wall fullscreen. No pre-configured activities are required.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate(`/events/host/events/${eventId}/setup`)}
+                      className="w-full sm:w-auto px-5 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-850 text-neutral-300 hover:text-white border border-neutral-800 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
+                    >
+                      Change Room Type
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate(`/events/host/events/${eventId}/publish`)}
+                      className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-600 active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-lg shadow-sky-500/20"
                     >
                       Proceed to Pre-flight &amp; Publish →
                     </button>
